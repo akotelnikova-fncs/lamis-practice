@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор рабочих дней — 2027</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17233b;
+      background: #f3f6fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(145deg, #f8faff, #eaf0fa);
+    }
+    main {
+      width: min(100%, 520px);
+      padding: 36px;
+      border: 1px solid #e1e7f0;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(34, 55, 94, .09);
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.2rem); letter-spacing: -.03em; }
+    .intro { margin: 0 0 28px; color: #64718a; line-height: 1.55; }
+    label { display: block; margin: 18px 0 8px; font-weight: 650; }
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #cdd6e4;
+      border-radius: 10px;
+      color: inherit;
+      font: inherit;
+      background: #fff;
+    }
+    input:focus { outline: 3px solid #dce8ff; border-color: #4678df; }
+    button {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 10px;
+      background: #285dcc;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4eae; }
+    #result {
+      min-height: 30px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #17233b;
+      overflow-wrap: anywhere;
+    }
+    footer { margin-top: 26px; padding-top: 18px; border-top: 1px solid #edf0f5; color: #758198; text-align: center; font-size: .9rem; }
+    @media (max-width: 480px) { main { padding: 26px 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Рабочие дни</h1>
+    <p class="intro">Укажите начало и конец периода. Обе даты включаются в расчёт.</p>
+    <label for="start">Дата начала</label>
+    <input id="start" type="date">
+    <label for="end">Дата окончания</label>
+    <input id="end" type="date">
+    <button id="calc" type="button">Посчитать</button>
+    <div id="result"></div>
+    <footer>Вариант 6BBA</footer>
+  </main>
+  <script>
+    (() => {
+      const holidays = new Set([
+        "2027-01-01", "2027-03-08", "2027-03-10", "2027-03-21",
+        "2027-05-09", "2027-05-17", "2027-09-01", "2027-10-01",
+        "2027-12-08", "2027-03-11", "2027-03-22", "2027-05-10",
+        "2027-09-02", "2027-12-09"
+      ]);
+      const workingSaturdays = new Set([
+        "2027-03-20", "2027-09-11", "2027-12-04"
+      ]);
+      const companyDaysOff = new Set([
+        "2027-02-03", "2027-04-07", "2027-05-19", "2027-09-07"
+      ]);
+
+      function parseDate(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+        const [year, month, day] = value.split("-").map(Number);
+        if (year !== 2027) return null;
+        const timestamp = Date.UTC(year, month - 1, day);
+        const date = new Date(timestamp);
+        if (
+          date.getUTCFullYear() !== year ||
+          date.getUTCMonth() !== month - 1 ||
+          date.getUTCDate() !== day
+        ) return null;
+        return timestamp;
+      }
+
+      document.getElementById("calc").addEventListener("click", () => {
+        const startValue = document.getElementById("start").value;
+        const endValue = document.getElementById("end").value;
+        const start = parseDate(startValue);
+        const end = parseDate(endValue);
+        const result = document.getElementById("result");
+
+        if (start === null || end === null) {
+          result.textContent = "Даты должны быть в пределах 2027 года";
+          return;
+        }
+        if (end < start) {
+          result.textContent = "Дата окончания раньше даты начала";
+          return;
+        }
+
+        let count = 0;
+        for (let timestamp = start; timestamp <= end; timestamp += 86400000) {
+          const date = new Date(timestamp);
+          const key = [
+            date.getUTCFullYear(),
+            String(date.getUTCMonth() + 1).padStart(2, "0"),
+            String(date.getUTCDate()).padStart(2, "0")
+          ].join("-");
+          const weekday = date.getUTCDay();
+          const isWorkingSaturday = workingSaturdays.has(key);
+          const isWeekday = weekday >= 1 && weekday <= 5;
+          if (
+            (isWeekday || isWorkingSaturday) &&
+            !holidays.has(key) &&
+            !companyDaysOff.has(key)
+          ) count += 1;
+        }
+        result.textContent = String(count);
+      });
+    })();
+  </script>
+</body>
+</html>
