@@ -25,7 +25,16 @@ def normalized(value):
 
 
 def main():
-    request = urllib.request.Request(FEED_URL, headers={"Accept": "application/json"})
+    request = urllib.request.Request(
+        FEED_URL,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+        },
+    )
     with urllib.request.urlopen(request, timeout=30) as response:
         payload = json.loads(response.read().decode("utf-8"), parse_float=Decimal)
 
